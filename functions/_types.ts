@@ -11,7 +11,11 @@ export interface D1Database {
 
 export interface CfEnv {
   DB?: D1Database;
+  OPERATOR_PIN?: string;
+  SESSION_SECRET?: string;
 }
+
+export type Env = CfEnv;
 
 export interface CfContext<E = CfEnv> {
   request: Request;

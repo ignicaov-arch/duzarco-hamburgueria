@@ -1,6 +1,8 @@
 import React from 'react';
-import { Clock, MapPin, Search, Truck, X } from 'lucide-react';
+import { Camera, ChefHat, MapPin, QrCode, Search, X } from 'lucide-react';
+import { formatTableLabel } from '../../../shared/catalog/pricing.rules';
 import { getStoreLiveStatus, STORE_INFO } from '../../../shared/catalog/store.config';
+import { useCart } from '../../cart/store/cart.context';
 
 interface StoreHeaderProps {
   searchQuery: string;
@@ -8,11 +10,12 @@ interface StoreHeaderProps {
 }
 
 export const StoreHeader: React.FC<StoreHeaderProps> = ({ searchQuery, onSearchChange }) => {
+  const { tableNumber, setTableModalOpen } = useCart();
   const live = getStoreLiveStatus();
 
   return (
     <header className="relative w-full overflow-hidden border-b border-white/10 bg-[#111215]">
-      <div className="relative h-56 sm:h-64 md:h-72 w-full">
+      <div className="relative h-52 sm:h-60 md:h-68 w-full">
         <img
           src="/images/menu/hero-duzarco.jpg"
           alt="Hambúrguer artesanal da Du'Zarco Hamburgueria na chapa"
@@ -25,9 +28,9 @@ export const StoreHeader: React.FC<StoreHeaderProps> = ({ searchQuery, onSearchC
         <div className="hero-scrim absolute inset-0" aria-hidden="true" />
       </div>
 
-      <div className="relative z-10 mx-auto -mt-24 max-w-5xl px-4 pb-6 sm:px-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex items-center gap-4 min-w-0">
+      <div className="relative z-10 mx-auto -mt-24 max-w-5xl px-4 pb-5 sm:px-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex items-center gap-3.5 min-w-0">
             <img
               src="/images/menu/logo-duzarco.jpg"
               alt="Logo oficial Du'Zarco Lanches"
@@ -60,35 +63,37 @@ export const StoreHeader: React.FC<StoreHeaderProps> = ({ searchQuery, onSearchC
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 text-xs font-semibold text-slate-200">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#191B20] px-3 py-1.5">
-              <Truck width={15} height={15} className="text-amber-400 shrink-0" aria-hidden="true" />
-              Entrega Grátis em Arcos
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#191B20] px-3 py-1.5">
-              <Clock width={15} height={15} className="text-amber-400 shrink-0" aria-hidden="true" />
-              {STORE_INFO.deliveryTimeRange}
-            </span>
+          <button
+            type="button"
+            onClick={() => setTableModalOpen(true)}
+            className="tap-press inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-2xl border border-amber-400/60 bg-amber-400 px-4 py-2 text-sm font-extrabold text-gray-950 hover:bg-amber-300 cursor-pointer"
+          >
+            <QrCode width={18} height={18} aria-hidden="true" />
+            <span>{tableNumber ? `${formatTableLabel(tableNumber)} (Trocar)` : 'Selecionar Mesa (01 a 10)'}</span>
+          </button>
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="flex items-center gap-2 rounded-xl border border-amber-400/30 bg-[#191B20] px-3 py-2 text-xs font-semibold text-amber-200">
+            <ChefHat width={16} height={16} className="text-amber-400 shrink-0" aria-hidden="true" />
+            <span>{STORE_INFO.kitchenNotice} · Pagamento 100% no balcão</span>
+          </div>
+          <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-[#191B20] px-3 py-2 text-xs font-semibold text-slate-200">
+            <Camera width={16} height={16} className="text-emerald-400 shrink-0" aria-hidden="true" />
+            <span>{STORE_INFO.filmingNotice}</span>
           </div>
         </div>
 
-        <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-300 sm:text-sm">
+        <p className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-300 sm:text-sm">
           <MapPin width={15} height={15} className="text-amber-400 shrink-0" aria-hidden="true" />
           <span className="truncate">
             {STORE_INFO.addressLine} · {STORE_INFO.neighborhood} · {STORE_INFO.cityState}
           </span>
         </p>
 
-        <div className="relative mt-4">
-          <label htmlFor="menu-search" className="sr-only">
-            Buscar lanche, bebida ou suco
-          </label>
-          <Search
-            width={20}
-            height={20}
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-            aria-hidden="true"
-          />
+        <div className="relative mt-3.5">
+          <label htmlFor="menu-search" className="sr-only">Buscar lanche, bebida ou suco</label>
+          <Search width={20} height={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <input
             id="menu-search"
             type="search"

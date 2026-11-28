@@ -6,11 +6,14 @@ export interface DaySchedule {
   closeMinutes: number | null;
 }
 
+export const TOTAL_TABLES = 10;
+export const TABLE_NUMBERS: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+export const PREP_DURATION_MINUTES = 30;
+
 export const STORE_INFO = {
   brandName: "Du'Zarco Hamburgueria",
   subtitle: 'O lanche do João Vitor',
   phoneDisplay: '(37) 99863-4091',
-  whatsappDigits: '5537998634091',
   addressLine: 'Av. José Rodrigues de Souza Neto, 427',
   neighborhood: 'Santo Antônio',
   reference: 'Abaixo da Igreja Santo Antônio',
@@ -19,12 +22,11 @@ export const STORE_INFO = {
   mapsUrl: 'https://share.google/JYY0OJ5AgIFObFSLy',
   instagramUrl: 'https://www.instagram.com/duzarcolanches/',
   instagramHandle: '@duzarcolanches',
-  deliveryMinCents: 2000,
-  deliveryFeeCents: 0,
-  deliveryTimeRange: '50 a 60 min',
-  pickupTimeRange: '30 a 40 min',
+  filmingNotice: 'Sorria, você está sendo filmado',
+  kitchenNotice: 'Todo pedido vai direto para a cozinha',
+  counterPaymentNotice: 'Sem pagamento na mesa. Acerto 100% no balcão ao encerrar a mesa.',
   dpoEmail: 'privacidade@duzarcolanches.com.br',
-  consentVersion: '2026-11-lgpd-v1'
+  consentVersion: '2026-11-mesa-v2'
 } as const;
 
 export const WORKING_HOURS: DaySchedule[] = [
@@ -35,43 +37,6 @@ export const WORKING_HOURS: DaySchedule[] = [
   { dayIndex: 4, label: 'Quinta-feira', shortLabel: 'Qui', openMinutes: 1080, closeMinutes: 1439 },
   { dayIndex: 5, label: 'Sexta-feira', shortLabel: 'Sex', openMinutes: 1080, closeMinutes: 1439 },
   { dayIndex: 6, label: 'Sábado', shortLabel: 'Sáb', openMinutes: 1080, closeMinutes: 1439 }
-];
-
-export const ARCOS_NEIGHBORHOODS: string[] = [
-  'Alto das Mangabeiras',
-  'Alvorada',
-  'Antônio Veloso',
-  'Belvedere',
-  'Bom Retiro',
-  'Bonfim',
-  'Brasília',
-  'Calcita',
-  'Castelo',
-  'Castelo II',
-  'Centro',
-  'Cidade Esperança I',
-  'Cidade Esperança II',
-  'Cidade Nova',
-  'Esperança II',
-  'Floresta',
-  'Jardim Bela Vista',
-  'Jua II',
-  'Juca Dias',
-  'Lourdes',
-  'Luxemburgo',
-  'Niterói',
-  'Nossa Senhora Aparecida',
-  'Nova Morada I',
-  'Residencial Jardim Canadá',
-  'Residencial Novo Retiro',
-  'Santa Efigênia',
-  'Santo Antônio',
-  'São Bento',
-  'São José',
-  'São Pedro',
-  'São Vicente',
-  'Sion',
-  'Sol Nascente'
 ];
 
 export interface StoreLiveStatus {
@@ -110,14 +75,14 @@ export function getStoreLiveStatus(now: Date = new Date()): StoreLiveStatus {
       return {
         isOpen: true,
         badgeText: 'Aberto agora',
-        detailText: `Hoje até ${formatMins(today.closeMinutes)}`
+        detailText: `Atendimento até ${formatMins(today.closeMinutes)}`
       };
     }
     if (minutes < today.openMinutes) {
       return {
         isOpen: false,
         badgeText: `Abre hoje às ${formatMins(today.openMinutes)}`,
-        detailText: 'Monte sua sacola antecipada'
+        detailText: 'Monte o pedido da sua mesa'
       };
     }
   }

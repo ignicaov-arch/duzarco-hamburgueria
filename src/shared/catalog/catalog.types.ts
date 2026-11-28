@@ -1,5 +1,13 @@
 export type CategoryId = 'lanches' | 'bebidas' | 'sucos';
 
+export type OrderStatus =
+  | 'AGUARDANDO_COZINHA'
+  | 'EM_PREPARO'
+  | 'PRONTO'
+  | 'ENTREGUE'
+  | 'PAGO'
+  | 'CANCELADO';
+
 export interface AdditionItem {
   id: string;
   name: string;
@@ -32,6 +40,7 @@ export interface CartItem {
   image: string;
   quantity: number;
   selectedOption?: string;
+  serveDrinkFirst: boolean;
   removedIngredients: string[];
   additions: SelectedAddition[];
   notes: string;
@@ -39,34 +48,43 @@ export interface CartItem {
   totalPriceInCents: number;
 }
 
-export type OrderType = 'delivery' | 'retirada';
-export type PaymentMethod = 'pix' | 'cartao' | 'dinheiro';
-
-export interface OrderAddress {
-  street: string;
-  number: string;
-  neighborhood: string;
-  complement?: string;
-  reference?: string;
-}
-
-export interface OrderCustomerInfo {
-  name: string;
-  phone: string;
-  orderType: OrderType;
-  address?: OrderAddress;
-  paymentMethod: PaymentMethod;
-  changeForInCents?: number;
-  consentAccepted: boolean;
-}
-
-export interface CreatedOrderReceipt {
+export interface TableOrderRecord {
+  id: string;
   orderCode: string;
-  status: string;
-  totalCents: number;
-  subtotalCents: number;
-  deliveryFeeCents: number;
-  createdAt: string;
+  tableNumber: number;
+  sessionId: string;
+  customerName: string;
   items: CartItem[];
-  customer: OrderCustomerInfo;
+  totalCents: number;
+  hasDrinkFirst: boolean;
+  status: OrderStatus;
+  createdAt: string;
+  kitchenAcceptedAt: string | null;
+  readyAt: string | null;
+  deliveredAt: string | null;
+  paidAt: string | null;
+}
+
+export interface TableSessionResponse {
+  tableNumber: number;
+  sessionOpen: boolean;
+  sessionId: string | null;
+  totalCents: number;
+  orders: TableOrderRecord[];
+  serverNow: string;
+}
+
+export interface TablePanelSummary {
+  tableNumber: number;
+  sessionId: string | null;
+  openedAt: string | null;
+  totalCents: number;
+  orders: TableOrderRecord[];
+}
+
+export interface OperatorOverviewResponse {
+  tables: TablePanelSummary[];
+  kitchenQueue: TableOrderRecord[];
+  allOrders: TableOrderRecord[];
+  serverNow: string;
 }

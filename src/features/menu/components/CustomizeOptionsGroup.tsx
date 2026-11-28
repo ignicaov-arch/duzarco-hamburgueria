@@ -6,6 +6,8 @@ interface CustomizeOptionsGroupProps {
   product: MenuItem;
   selectedOption: string;
   onSelectOption: (val: string) => void;
+  serveDrinkFirst: boolean;
+  onToggleDrinkFirst: (val: boolean) => void;
   removedIngredients: string[];
   onToggleRemoved: (ing: string) => void;
 }
@@ -14,11 +16,34 @@ export const CustomizeOptionsGroup: React.FC<CustomizeOptionsGroupProps> = ({
   product,
   selectedOption,
   onSelectOption,
+  serveDrinkFirst,
+  onToggleDrinkFirst,
   removedIngredients,
   onToggleRemoved
 }) => {
+  const isDrinkOrJuice = product.category === 'bebidas' || product.category === 'sucos';
+
   return (
     <>
+      {isDrinkOrJuice && (
+        <section className="space-y-2">
+          <label className="flex min-h-[56px] cursor-pointer items-center justify-between gap-3 rounded-2xl border border-amber-400/50 bg-amber-400/10 p-3.5">
+            <div className="min-w-0">
+              <span className="block text-base font-bold text-white">Mandar bebida antes?</span>
+              <span className="block text-xs text-slate-300">
+                Servir na mesa imediatamente antes dos lanches ficarem prontos
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={serveDrinkFirst}
+              onChange={(e) => onToggleDrinkFirst(e.target.checked)}
+              className="h-6 w-6 shrink-0 accent-amber-400 cursor-pointer"
+            />
+          </label>
+        </section>
+      )}
+
       {product.options && (
         <section className="space-y-2.5">
           <div className="flex items-center justify-between">

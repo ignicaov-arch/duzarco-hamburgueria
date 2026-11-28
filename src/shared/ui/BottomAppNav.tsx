@@ -1,10 +1,10 @@
 import React from 'react';
 import { ClipboardList, Info, ShoppingBag, UtensilsCrossed } from 'lucide-react';
-import { formatBRL } from '../catalog/pricing.rules';
+import { formatBRL, formatTableLabel } from '../catalog/pricing.rules';
 import { AppRoute, useCart } from '../../features/cart/store/cart.context';
 
 export const BottomAppNav: React.FC = () => {
-  const { route, navigate, cartCount, cartSubtotalCents } = useCart();
+  const { route, navigate, cartCount, cartSubtotalCents, tableNumber } = useCart();
 
   const items: Array<{ id: AppRoute; label: string; Icon: React.FC<{ width?: number; height?: number; className?: string }> }> = [
     { id: '/', label: 'Cardápio', Icon: UtensilsCrossed },
@@ -29,7 +29,9 @@ export const BottomAppNav: React.FC = () => {
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-950 text-xs font-extrabold text-amber-400">
                 {cartCount}
               </span>
-              <span>Ver minha sacola</span>
+              <span>
+                {tableNumber ? `Ver sacola (${formatTableLabel(tableNumber)})` : 'Ver minha sacola'}
+              </span>
             </span>
             <span className="text-base font-extrabold">{formatBRL(cartSubtotalCents)}</span>
           </button>

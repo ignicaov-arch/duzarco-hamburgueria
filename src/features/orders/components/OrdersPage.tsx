@@ -1,137 +1,119 @@
-import React, { useState } from 'react';
-import { Clock, RotateCcw, Search } from 'lucide-react';
-import { formatBRL } from '../../../shared/catalog/pricing.rules';
-import { lookupOrderByCode, OrderLookupResponse } from '../../cart/data/orders.api';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Camera, Clock, QrCode, RefreshCw } from 'lucide-react';
+import { TableSessionResponse } from '../../../shared/catalog/catalog.types';
+import { formatBRL, formatTableLabel } from '../../../shared/catalog/pricing.rules';
+import { STORE_INFO } from '../../../shared/catalog/store.config';
+import { fetchTableSession } from '../../cart/data/orders.api';
 import { useCart } from '../../cart/store/cart.context';
+import { OrderProgressCard } from './OrderProgressCard';
 
 export const OrdersPage: React.FC = () => {
-  const { orderHistory, repeatOrderItems, navigate } = useCart();
-  const [codeInput, setCodeInput] = useState('');
-  const [last4Input, setLast4Input] = useState('');
-  const [lookupResult, setLookupResult] = useState<OrderLookupResponse | null>(null);
-  const [lookupError, setLookupError] = useState('');
-  const [isSearching, setIsSearching] = useState(false);
+  const { tableNumber, setTableModalOpen, navigate } = useCart();
+  const [sessionData, setSessionData] = useState<TableSessionResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState('');
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
-  const handleLookup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLookupError('');
-    setLookupResult(null);
-    setIsSearching(true);
+  const loadOrders = useCallback(async () => {
+    if (!tableNumber) return;
+    setLoading(true);
     try {
-      const data = await lookupOrderByCode(codeInput, last4Input);
-      setLookupResult(data);
-    } catch (err) {
-      setLookupError(err instanceof Error ? err.message : 'Pedido não encontrado.');
+      const res = await fetchTableSession(tableNumber);
+      setSessionData(res);
+      setErr('');
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Erro ao atualizar pedidos da mesa.');
     } finally {
-      setIsSearching(false);
+      setLoading(false);
     }
-  };
+  }, [tableNumber]);
+
+  useEffect(() => {
+    loadOrders();
+    const poll = setInterval(loadOrders, 6000);
+    const clock = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => {
+      clearInterval(poll);
+      clearInterval(clock);
+    };
+  }, [loadOrders]);
+
+  if (!tableNumber) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-12 pb-36 sm:px-6">
+        <div className="rounded-[28px] border border-white/10 bg-[#191B20] p-8 text-center space-y-4">
+          <QrCode width={40} height={40} className="mx-auto text-amber-400" aria-hidden="true" />
+          <h1 className="text-2xl font-extrabold text-white">Selecione sua Mesa</h1>
+          <p className="text-sm text-slate-300">Escolha o número da sua mesa para acompanhar os pedidos em tempo real.</p>
+          <button
+            type="button"
+            onClick={() => setTableModalOpen(true)}
+            className="tap-press inline-flex min-h-[54px] items-center justify-center rounded-2xl bg-amber-400 px-6 text-base font-extrabold text-gray-950 cursor-pointer"
+          >
+            Escolher Mesa (01 a 10)
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-6 pb-36 sm:px-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-white">Meus Pedidos</h1>
-        <p className="mt-1 text-sm text-slate-300">Consulte pedidos anteriores ou repita em um toque.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-white">Pedidos · {formatTableLabel(tableNumber)}</h1>
+          <p className="text-sm text-slate-300">Acompanhamento em tempo real (~30 min após a cozinha aceitar).</p>
+        </div>
+        <button
+          type="button"
+          onClick={loadOrders}
+          disabled={loading}
+          className="tap-press inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/15 bg-[#191B20] px-4 text-sm font-bold text-white cursor-pointer"
+        >
+          <RefreshCw width={16} height={16} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
+          <span>Atualizar</span>
+        </button>
       </div>
 
-      <form onSubmit={handleLookup} className="space-y-4 rounded-[28px] border border-white/10 bg-[#191B20] p-4 sm:p-5">
-        <h2 className="text-base font-bold text-white">Buscar pedido por código</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1">
-            <label htmlFor="lookup-code" className="block text-sm font-semibold text-slate-200">Código (ex: DZ-1234)</label>
-            <input
-              id="lookup-code"
-              type="text"
-              required
-              value={codeInput}
-              onChange={e => setCodeInput(e.target.value)}
-              placeholder="DZ-0000"
-              className="min-h-[52px] w-full rounded-xl border border-white/15 bg-[#22252D] px-4 text-base uppercase text-white placeholder:text-slate-400 focus:border-amber-400 focus:outline-none"
-            />
+      {sessionData && sessionData.sessionOpen && (
+        <div className="rounded-[28px] border border-amber-400/40 bg-[#191B20] p-4 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-amber-300">Consumo Atual da Mesa</p>
+            <p className="text-xs text-slate-300">{STORE_INFO.counterPaymentNotice}</p>
           </div>
-          <div className="space-y-1">
-            <label htmlFor="lookup-last4" className="block text-sm font-semibold text-slate-200">4 últimos dígitos do telefone</label>
-            <input
-              id="lookup-last4"
-              type="tel"
-              inputMode="numeric"
-              maxLength={4}
-              required
-              value={last4Input}
-              onChange={e => setLast4Input(e.target.value.replace(/\D/g, '').slice(0, 4))}
-              placeholder="4091"
-              className="min-h-[52px] w-full rounded-xl border border-white/15 bg-[#22252D] px-4 text-base text-white placeholder:text-slate-400 focus:border-amber-400 focus:outline-none"
-            />
-          </div>
+          <span className="text-2xl font-extrabold text-amber-400 shrink-0">{formatBRL(sessionData.totalCents)}</span>
         </div>
-        {lookupError && <p className="text-sm font-semibold text-red-300">{lookupError}</p>}
-        <button
-          type="submit"
-          disabled={isSearching}
-          className="tap-press flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-amber-400 px-5 text-base font-extrabold text-gray-950 hover:bg-amber-300 cursor-pointer"
-        >
-          <Search width={18} height={18} aria-hidden="true" />
-          <span>{isSearching ? 'Buscando...' : 'Consultar Pedido'}</span>
-        </button>
+      )}
 
-        {lookupResult && (
-          <div className="rounded-2xl border border-emerald-400/40 bg-[#111215] p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-white">#{lookupResult.orderCode} ({lookupResult.status})</span>
-              <span className="font-extrabold text-amber-400">{formatBRL(lookupResult.totalCents)}</span>
-            </div>
-            <p className="text-sm text-slate-300">
-              {lookupResult.items.map(i => `${i.quantity}x ${i.productName}`).join(' · ')}
-            </p>
-            <button
-              type="button"
-              onClick={() => repeatOrderItems(lookupResult.items)}
-              className="tap-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-400/15 text-sm font-bold text-amber-200 cursor-pointer"
-            >
-              <RotateCcw width={16} height={16} aria-hidden="true" />
-              <span>Repetir este pedido</span>
-            </button>
-          </div>
-        )}
-      </form>
+      {err && <p className="rounded-2xl border border-red-400/40 bg-red-500/15 p-3.5 text-sm font-semibold text-red-200">{err}</p>}
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold text-white">Histórico neste aparelho</h2>
-        {orderHistory.length === 0 ? (
-          <div className="rounded-[28px] border border-white/10 bg-[#191B20] p-6 text-center">
-            <Clock width={28} height={28} className="mx-auto mb-2 text-slate-400" aria-hidden="true" />
-            <p className="text-base font-semibold text-white">Nenhum pedido salvo ainda</p>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="tap-press mt-4 inline-flex min-h-[48px] items-center justify-center rounded-xl bg-amber-400 px-6 text-sm font-extrabold text-gray-950 cursor-pointer"
-            >
-              Ir para o Cardápio
-            </button>
-          </div>
-        ) : (
-          orderHistory.map(rec => (
-            <article key={rec.orderCode} className="rounded-[28px] border border-white/10 bg-[#191B20] p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <span className="text-base font-extrabold text-white">Pedido {rec.orderCode}</span>
-                  <p className="text-xs text-slate-300">{new Date(rec.createdAt).toLocaleString('pt-BR')}</p>
-                </div>
-                <span className="text-lg font-extrabold text-amber-400">{formatBRL(rec.totalCents)}</span>
-              </div>
-              <p className="text-sm text-slate-200">{rec.items.map(i => `${i.quantity}x ${i.productName}`).join(' · ')}</p>
-              <button
-                type="button"
-                onClick={() => repeatOrderItems(rec.items)}
-                className="tap-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#22252D] text-sm font-bold text-white hover:bg-[#2B303A] cursor-pointer"
-              >
-                <RotateCcw width={16} height={16} aria-hidden="true" />
-                <span>Pedir novamente</span>
-              </button>
-            </article>
-          ))
-        )}
-      </section>
+      {sessionData && sessionData.orders.length === 0 ? (
+        <div className="rounded-[28px] border border-white/10 bg-[#191B20] p-8 text-center space-y-3">
+          <Clock width={32} height={32} className="mx-auto text-slate-400" aria-hidden="true" />
+          <h2 className="text-lg font-bold text-white">Mesa livre sem pedidos ativos</h2>
+          <p className="text-sm text-slate-300">
+            Assim que você enviar um pedido ou a mesa for encerrada no balcão, esta tela fica limpa para novos pedidos.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="tap-press mt-2 inline-flex min-h-[52px] items-center justify-center rounded-2xl bg-amber-400 px-6 text-base font-extrabold text-gray-950 cursor-pointer"
+          >
+            Abrir Cardápio
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {sessionData?.orders.map(order => (
+            <OrderProgressCard key={order.id} order={order} nowMs={nowMs} />
+          ))}
+        </div>
+      )}
+
+      <p className="flex items-center justify-center gap-2 text-xs font-semibold text-slate-400 pt-2">
+        <Camera width={15} height={15} className="text-emerald-400" aria-hidden="true" />
+        <span>{STORE_INFO.filmingNotice} · {STORE_INFO.kitchenNotice}</span>
+      </p>
     </main>
   );
 };

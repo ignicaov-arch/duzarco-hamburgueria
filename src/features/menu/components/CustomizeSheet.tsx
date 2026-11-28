@@ -16,6 +16,7 @@ export const CustomizeSheet: React.FC<CustomizeSheetProps> = ({ product, onClose
   const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [selectedOption, setSelectedOption] = useState<string>(product.options?.[0] ?? '');
+  const [serveDrinkFirst, setServeDrinkFirst] = useState(false);
   const [removedIngredients, setRemovedIngredients] = useState<string[]>([]);
   const [additionCounts, setAdditionCounts] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState('');
@@ -51,6 +52,7 @@ export const CustomizeSheet: React.FC<CustomizeSheetProps> = ({ product, onClose
       image: product.image,
       quantity,
       selectedOption: product.options ? selectedOption : undefined,
+      serveDrinkFirst: isBurger ? false : serveDrinkFirst,
       removedIngredients,
       additions: selectedAdditions,
       notes: notes.trim(),
@@ -93,6 +95,8 @@ export const CustomizeSheet: React.FC<CustomizeSheetProps> = ({ product, onClose
             product={product}
             selectedOption={selectedOption}
             onSelectOption={setSelectedOption}
+            serveDrinkFirst={serveDrinkFirst}
+            onToggleDrinkFirst={setServeDrinkFirst}
             removedIngredients={removedIngredients}
             onToggleRemoved={toggleRemoved}
           />
@@ -113,7 +117,7 @@ export const CustomizeSheet: React.FC<CustomizeSheetProps> = ({ product, onClose
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Ex: pão bem prensado, carne ao ponto..."
+              placeholder="Ex: bem passado, sem sal na batata..."
               className="w-full rounded-xl border border-white/15 bg-[#191B20] p-3.5 text-base text-white placeholder:text-slate-400 focus:border-amber-400 focus:outline-none"
             />
           </section>

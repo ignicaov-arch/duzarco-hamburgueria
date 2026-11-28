@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Clock, ExternalLink, MapPin, Phone, ShieldCheck } from 'lucide-react';
-import { ARCOS_NEIGHBORHOODS, STORE_INFO, WORKING_HOURS } from '../../../shared/catalog/store.config';
+import { Camera, ChefHat, Clock, ExternalLink, MapPin, Monitor, Phone, ShieldCheck } from 'lucide-react';
+import { STORE_INFO, WORKING_HOURS } from '../../../shared/catalog/store.config';
+import { useCart } from '../../cart/store/cart.context';
 
 const LGPD_PREFS_KEY = 'duzarco_lgpd_prefs_v1';
+const isSafeUrl = (u: string) => u.startsWith('https://');
 
 export const AboutStorePage: React.FC = () => {
-  const [bairroFilter, setBairroFilter] = useState('');
+  const { navigate } = useCart();
   const [prefs, setPrefs] = useState(() => {
     try {
       const saved = localStorage.getItem(LGPD_PREFS_KEY);
@@ -18,33 +20,32 @@ export const AboutStorePage: React.FC = () => {
   const togglePref = (key: 'preferences' | 'analytics') => {
     const next = { ...prefs, [key]: !prefs[key] };
     setPrefs(next);
-    try {
-      localStorage.setItem(LGPD_PREFS_KEY, JSON.stringify(next));
-    } catch {
-      // storage unavailable
-    }
+    try { localStorage.setItem(LGPD_PREFS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
   };
-
-  const filteredBairros = ARCOS_NEIGHBORHOODS.filter(b =>
-    b.toLowerCase().includes(bairroFilter.trim().toLowerCase())
-  );
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-6 pb-36 sm:px-6">
       <div className="flex items-center gap-4 rounded-[28px] border border-white/10 bg-[#191B20] p-4">
-        <img
-          src="/images/menu/logo-duzarco.jpg"
-          alt="Logo Du'Zarco Hamburgueria"
-          width={72}
-          height={72}
-          className="h-18 w-18 shrink-0 rounded-2xl border border-amber-400/50 object-cover"
-        />
+        <img src="/images/menu/logo-duzarco.jpg" alt="Logo Du'Zarco Hamburgueria" width={72} height={72} className="h-18 w-18 shrink-0 rounded-2xl border border-amber-400/50 object-cover" />
         <div>
           <h1 className="text-2xl font-extrabold text-white">{STORE_INFO.brandName}</h1>
           <p className="text-sm font-medium text-amber-300">{STORE_INFO.subtitle}</p>
           <p className="mt-0.5 text-xs text-slate-300">{STORE_INFO.cityState}</p>
         </div>
       </div>
+
+      <section className="space-y-3 rounded-[28px] border border-amber-400/35 bg-[#191B20] p-5">
+        <h2 className="flex items-center gap-2 text-lg font-bold text-white">
+          <ChefHat width={20} height={20} className="text-amber-400 shrink-0" aria-hidden="true" />
+          <span>Regras do Salão e Balcão</span>
+        </h2>
+        <p className="text-sm font-semibold text-amber-200">{STORE_INFO.kitchenNotice}.</p>
+        <p className="text-sm text-slate-200">{STORE_INFO.counterPaymentNotice}</p>
+        <p className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
+          <Camera width={18} height={18} aria-hidden="true" />
+          <span>{STORE_INFO.filmingNotice}.</span>
+        </p>
+      </section>
 
       <section className="space-y-4 rounded-[28px] border border-white/10 bg-[#191B20] p-5">
         <h2 className="flex items-center gap-2 text-lg font-bold text-white">
@@ -57,34 +58,17 @@ export const AboutStorePage: React.FC = () => {
           <p>{STORE_INFO.cityState} · CEP {STORE_INFO.zipcode}</p>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <a
-            href={STORE_INFO.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: '#030712', textDecoration: 'none' }}
-            className="tap-press flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-amber-400 px-4 text-sm font-extrabold text-gray-950 hover:bg-amber-300"
-          >
+          <a href={isSafeUrl(STORE_INFO.mapsUrl) ? STORE_INFO.mapsUrl : '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#030712', textDecoration: 'none' }} className="tap-press flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-amber-400 px-4 text-sm font-extrabold text-gray-950 hover:bg-amber-300">
             <ExternalLink width={18} height={18} aria-hidden="true" />
             <span>Abrir no Google Maps</span>
           </a>
-          <a
-            href={STORE_INFO.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: '#f8fafc', textDecoration: 'none' }}
-            className="tap-press flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-[#22252D] px-4 text-sm font-bold text-white hover:bg-[#2B303A]"
-          >
-            <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
-              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" vectorEffect="non-scaling-stroke" />
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" vectorEffect="non-scaling-stroke" />
-              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" vectorEffect="non-scaling-stroke" />
-            </svg>
+          <a href={isSafeUrl(STORE_INFO.instagramUrl) ? STORE_INFO.instagramUrl : '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#f8fafc', textDecoration: 'none' }} className="tap-press flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-[#22252D] px-4 text-sm font-bold text-white hover:bg-[#2B303A]">
             <span>{STORE_INFO.instagramHandle}</span>
           </a>
         </div>
         <div className="flex items-center gap-2 text-sm text-slate-300 pt-1">
           <Phone width={16} height={16} className="text-amber-400 shrink-0" aria-hidden="true" />
-          <span>Delivery Oficial: <strong className="text-white">{STORE_INFO.phoneDisplay}</strong></span>
+          <span>Telefone Oficial: <strong className="text-white">{STORE_INFO.phoneDisplay}</strong></span>
         </div>
       </section>
 
@@ -108,21 +92,17 @@ export const AboutStorePage: React.FC = () => {
       </section>
 
       <section className="space-y-3 rounded-[28px] border border-white/10 bg-[#191B20] p-5">
-        <h2 className="text-lg font-bold text-white">Bairros de Entrega Grátis em Arcos ({ARCOS_NEIGHBORHOODS.length})</h2>
-        <p className="text-sm text-slate-300">Pedido mínimo no delivery: R$ 20,00 · Tempo médio: {STORE_INFO.deliveryTimeRange}</p>
-        <input
-          type="search"
-          value={bairroFilter}
-          onChange={e => setBairroFilter(e.target.value)}
-          placeholder="Filtrar seu bairro..."
-          className="min-h-[48px] w-full rounded-xl border border-white/15 bg-[#22252D] px-4 text-base text-white placeholder:text-slate-400 focus:border-amber-400 focus:outline-none"
-        />
-        <div className="flex flex-wrap gap-2 pt-1">
-          {filteredBairros.map(b => (
-            <span key={b} className="rounded-full border border-white/10 bg-[#111215] px-3 py-1 text-xs font-semibold text-slate-200">
-              {b}
-            </span>
-          ))}
+        <h2 className="flex items-center gap-2 text-lg font-bold text-white">
+          <Monitor width={20} height={20} className="text-amber-400 shrink-0" aria-hidden="true" />
+          <span>Acesso da Equipe</span>
+        </h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <button type="button" onClick={() => navigate('/operador')} className="tap-press min-h-[52px] rounded-2xl border border-amber-400/40 bg-[#111215] px-4 text-sm font-bold text-amber-300 cursor-pointer">
+            Painel do Operador (10 Mesas)
+          </button>
+          <button type="button" onClick={() => navigate('/cozinha')} className="tap-press min-h-[52px] rounded-2xl border border-white/15 bg-[#111215] px-4 text-sm font-bold text-white cursor-pointer">
+            Tela da Cozinha
+          </button>
         </div>
       </section>
 
@@ -132,15 +112,15 @@ export const AboutStorePage: React.FC = () => {
           <span>Privacidade & Preferências (LGPD)</span>
         </h2>
         <p className="text-sm text-slate-300">
-          Armazenamos somente os dados necessários para montar sua sacola e processar seu pedido em Arcos. Encarregado DPO: {STORE_INFO.dpoEmail}.
+          Nenhum dado de cartão ou PIX é coletado no app. Encarregado DPO: {STORE_INFO.dpoEmail}.
         </p>
         <div className="space-y-2 pt-1">
           <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#111215] p-3">
-            <span className="text-sm font-semibold text-white">Essenciais (Sacola e Pedido)</span>
+            <span className="text-sm font-semibold text-white">Essenciais (Sacola da Mesa)</span>
             <span className="text-xs font-bold text-emerald-300">Sempre ativo</span>
           </div>
           <label className="flex cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-[#111215] p-3">
-            <span className="text-sm font-semibold text-white">Salvar endereço neste aparelho</span>
+            <span className="text-sm font-semibold text-white">Lembrar preferências neste aparelho</span>
             <input type="checkbox" checked={prefs.preferences} onChange={() => togglePref('preferences')} className="h-5 w-5 accent-amber-400" />
           </label>
           <label className="flex cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-[#111215] p-3">
