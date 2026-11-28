@@ -25,7 +25,7 @@ interface CartContextValue {
   clearLastReceipt: () => void;
 }
 
-const CART_KEY = 'duzarco_cart_v2';
+const CART_KEY = 'duzarco_cart_v3';
 const HISTORY_KEY = 'duzarco_orders_v2';
 
 function parseRoute(pathname: string): AppRoute {

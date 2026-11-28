@@ -33,10 +33,7 @@ function mapBusinessError(msg: string): { status: number; message: string } {
   if (msg === 'TROCO_MENOR_QUE_TOTAL') {
     return { status: 422, message: 'O valor para troco deve ser maior ou igual ao total.' };
   }
-  if (msg === 'MONTE_SEU_LANCHE_VAZIO') {
-    return { status: 422, message: 'Escolha ao menos 1 ingrediente no Monte seu Lanche.' };
-  }
-  if (/^(?:PRODUTO_INEXISTENTE|OPCAO_OBRIGATORIA|CONDIMENTO_OBRIGATORIO|ACRESCIMO_INVALIDO)/.test(msg)) {
+  if (/^(?:PRODUTO_INEXISTENTE|OPCAO_OBRIGATORIA|ACRESCIMO_INVALIDO|INGREDIENTE_INVALIDO)/.test(msg)) {
     return { status: 400, message: 'Item ou personalização inválida no carrinho.' };
   }
   return { status: 500, message: 'Não foi possível registrar o pedido no momento.' };

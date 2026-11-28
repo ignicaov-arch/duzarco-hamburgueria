@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ALL_ADDITIONS_MAP, CONDIMENT_OPTIONS } from './additions.data';
+import { ALL_ADDITIONS_MAP } from './additions.data';
 import { BURGERS_DATA } from './burgers.data';
 import { CartItem, MenuItem, SelectedAddition } from './catalog.types';
 import { DRINKS_DATA, JUICES_DATA } from './drinks.data';
@@ -28,7 +28,6 @@ const OrderItemInputSchema = z.object({
   productId: z.string().trim().min(1).max(64),
   quantity: z.number().int().min(1).max(30),
   selectedOption: z.string().trim().max(80).optional(),
-  condimentChoice: z.string().trim().max(80).optional(),
   removedIngredients: z.array(z.string().trim().max(60)).max(20).default([]),
   additions: z.array(z.object({
     additionId: z.string().trim().min(1).max(64),
@@ -66,24 +65,24 @@ export function recalcServerPrice(input: CreateOrderInput): {
   deliveryFeeCents: number;
   totalCents: number;
 } {
-  const validCondiments = new Set(CONDIMENT_OPTIONS.map(c => c.label));
   const items: CartItem[] = input.items.map((raw, idx) => {
     const product = MENU_BY_ID.get(raw.productId);
     if (!product) throw new Error(`PRODUTO_INEXISTENTE:${raw.productId}`);
     if (product.options?.length && (!raw.selectedOption || !product.options.includes(raw.selectedOption))) {
       throw new Error(`OPCAO_OBRIGATORIA:${product.name}`);
     }
-    if (product.requiresCondiments && (!raw.condimentChoice || !validCondiments.has(raw.condimentChoice))) {
-      throw new Error(`CONDIMENTO_OBRIGATORIO:${product.name}`);
+    if (raw.additions.length > 0 && product.category !== 'lanches') {
+      throw new Error('ACRESCIMO_INVALIDO:CATEGORIA');
+    }
+    const validDefaults = new Set(product.defaultIngredients ?? []);
+    for (const ing of raw.removedIngredients) {
+      if (!validDefaults.has(ing)) throw new Error(`INGREDIENTE_INVALIDO:${ing}`);
     }
     const resolvedAdds: SelectedAddition[] = raw.additions.map(a => {
       const found = ALL_ADDITIONS_MAP.get(a.additionId);
       if (!found) throw new Error(`ACRESCIMO_INVALIDO:${a.additionId}`);
       return { additionId: found.id, name: found.name, priceInCents: found.priceInCents, quantity: a.quantity };
     });
-    if (product.isCustomBuilder && resolvedAdds.length === 0) {
-      throw new Error('MONTE_SEU_LANCHE_VAZIO');
-    }
     const unitPriceInCents = calculateItemUnitCents(product, resolvedAdds);
     const totalPriceInCents = unitPriceInCents * raw.quantity;
     return {
@@ -94,7 +93,6 @@ export function recalcServerPrice(input: CreateOrderInput): {
       image: product.image,
       quantity: raw.quantity,
       selectedOption: raw.selectedOption,
-      condimentChoice: raw.condimentChoice,
       removedIngredients: raw.removedIngredients,
       additions: resolvedAdds,
       notes: raw.notes,

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { ADDITIONS_DATA } from '../src/shared/catalog/additions.data';
 import { BURGERS_DATA } from '../src/shared/catalog/burgers.data';
 import { DRINKS_DATA, JUICES_DATA } from '../src/shared/catalog/drinks.data';
 import {
+  ALL_MENU_ITEMS,
   calculateSubtotalCents,
   CreateOrderSchema,
   formatBRL,
@@ -17,16 +19,21 @@ const validCustomerPickup = {
   consentAccepted: true as const
 };
 
-describe('Catálogo Oficial & Motor Zero-Trust em Centavos', () => {
-  it('contém os 19 lanches + Monte seu Lanche, 12 bebidas e 8 sucos naturais das fotos', () => {
-    const lanches = BURGERS_DATA.filter(i => i.category === 'lanches');
-    const monte = BURGERS_DATA.filter(i => i.category === 'monte');
-    expect(lanches).toHaveLength(19);
-    expect(monte).toHaveLength(1);
+describe('Catálogo Fiel às Fotos & Motor Zero-Trust em Centavos', () => {
+  it('contém exclusivamente os 19 lanches, 12 acréscimos, 12 bebidas e 8 sucos naturais das fotos', () => {
+    expect(BURGERS_DATA).toHaveLength(19);
+    expect(BURGERS_DATA[0].name).toBe('Misto');
+    expect(BURGERS_DATA[18].name).toBe("X Du'zarco");
+    expect(ADDITIONS_DATA).toHaveLength(12);
     expect(DRINKS_DATA).toHaveLength(12);
     expect(JUICES_DATA).toHaveLength(8);
-    expect(lanches.find(i => i.id === 'l-bauru')?.priceInCents).toBe(1500);
-    expect(lanches.find(i => i.id === 'l-duzarco')?.priceInCents).toBe(3600);
+    expect(ALL_MENU_ITEMS).toHaveLength(39);
+
+    expect(ALL_MENU_ITEMS.find(i => i.id === 'l-monte-seu')).toBeUndefined();
+    expect(ADDITIONS_DATA.find(a => a.id.includes('meio'))).toBeUndefined();
+    expect(DRINKS_DATA.find(d => d.id === 'beb-h2o')?.options).toBeUndefined();
+    expect(BURGERS_DATA.find(i => i.id === 'l-bauru')?.priceInCents).toBe(1500);
+    expect(BURGERS_DATA.find(i => i.id === 'l-duzarco')?.priceInCents).toBe(3600);
   });
 
   it('recalcula preço no servidor ignorando tentativas de fraude no payload', () => {
@@ -34,7 +41,6 @@ describe('Catálogo Oficial & Motor Zero-Trust em Centavos', () => {
       items: [{
         productId: 'l-duzarco',
         quantity: 2,
-        condimentChoice: 'Sim, aceito maionese e ketchup',
         removedIngredients: ['Milho'],
         additions: [{ additionId: 'add-bacon', quantity: 1 }],
         notes: 'Sem cebola extra'
@@ -56,9 +62,9 @@ describe('Catálogo Oficial & Motor Zero-Trust em Centavos', () => {
     expect(tampered.success).toBe(false);
   });
 
-  it('valida regras de delivery mínimo, bairro atendido, troco e Monte seu Lanche', () => {
+  it('valida regras de delivery mínimo, bairro atendido e troco', () => {
     const lowDelivery = CreateOrderSchema.parse({
-      items: [{ productId: 'l-misto', quantity: 1, condimentChoice: 'Somente ketchup' }],
+      items: [{ productId: 'l-misto', quantity: 1 }],
       customer: {
         ...validCustomerPickup,
         orderType: 'delivery',
@@ -68,7 +74,7 @@ describe('Catálogo Oficial & Motor Zero-Trust em Centavos', () => {
     expect(() => recalcServerPrice(lowDelivery)).toThrow('PEDIDO_MINIMO_DELIVERY');
 
     const badNeighborhood = CreateOrderSchema.parse({
-      items: [{ productId: 'l-tudo', quantity: 1, condimentChoice: 'Somente ketchup' }],
+      items: [{ productId: 'l-tudo', quantity: 1 }],
       customer: {
         ...validCustomerPickup,
         orderType: 'delivery',
@@ -78,32 +84,15 @@ describe('Catálogo Oficial & Motor Zero-Trust em Centavos', () => {
     expect(() => recalcServerPrice(badNeighborhood)).toThrow('ENDERECO_BAIRRO_INVALIDO');
 
     const badChange = CreateOrderSchema.parse({
-      items: [{ productId: 'l-tudo', quantity: 1, condimentChoice: 'Somente ketchup' }],
+      items: [{ productId: 'l-tudo', quantity: 1 }],
       customer: { ...validCustomerPickup, paymentMethod: 'dinheiro', changeForInCents: 1000 }
     });
     expect(() => recalcServerPrice(badChange)).toThrow('TROCO_MENOR_QUE_TOTAL');
-
-    const emptyMonte = CreateOrderSchema.parse({
-      items: [{ productId: 'l-monte-seu', quantity: 1, condimentChoice: 'Somente maionese', additions: [] }],
-      customer: validCustomerPickup
-    });
-    expect(() => recalcServerPrice(emptyMonte)).toThrow('MONTE_SEU_LANCHE_VAZIO');
-
-    const validMonte = CreateOrderSchema.parse({
-      items: [{
-        productId: 'l-monte-seu',
-        quantity: 1,
-        condimentChoice: 'Somente maionese',
-        additions: [{ additionId: 'base-batata', quantity: 1 }, { additionId: 'add-bife', quantity: 1 }]
-      }],
-      customer: validCustomerPickup
-    });
-    expect(recalcServerPrice(validMonte).totalCents).toBe(1000);
   });
 
-  it('rejeita produto inexistente, opção ausente, condimento inválido e acréscimo falso', () => {
+  it('rejeita produto inexistente, opção ausente, acréscimo fora de lanches e ingrediente inválido', () => {
     expect(() => recalcServerPrice(CreateOrderSchema.parse({
-      items: [{ productId: 'nao-existe', quantity: 1 }],
+      items: [{ productId: 'l-monte-seu', quantity: 1 }],
       customer: validCustomerPickup
     }))).toThrow('PRODUTO_INEXISTENTE');
 
@@ -113,12 +102,17 @@ describe('Catálogo Oficial & Motor Zero-Trust em Centavos', () => {
     }))).toThrow('OPCAO_OBRIGATORIA');
 
     expect(() => recalcServerPrice(CreateOrderSchema.parse({
-      items: [{ productId: 'l-bacon', quantity: 1, condimentChoice: 'Invalido' }],
+      items: [{ productId: 'beb-agua-sem', quantity: 1, additions: [{ additionId: 'add-bacon', quantity: 1 }] }],
       customer: validCustomerPickup
-    }))).toThrow('CONDIMENTO_OBRIGATORIO');
+    }))).toThrow('ACRESCIMO_INVALIDO:CATEGORIA');
 
     expect(() => recalcServerPrice(CreateOrderSchema.parse({
-      items: [{ productId: 'l-bacon', quantity: 1, condimentChoice: 'Somente ketchup', additions: [{ additionId: 'fake', quantity: 1 }] }],
+      items: [{ productId: 'l-bacon', quantity: 1, removedIngredients: ['Ingrediente Falso'] }],
+      customer: validCustomerPickup
+    }))).toThrow('INGREDIENTE_INVALIDO');
+
+    expect(() => recalcServerPrice(CreateOrderSchema.parse({
+      items: [{ productId: 'l-bacon', quantity: 1, additions: [{ additionId: 'add-meio-bacon', quantity: 1 }] }],
       customer: validCustomerPickup
     }))).toThrow('ACRESCIMO_INVALIDO');
   });

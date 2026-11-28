@@ -23,7 +23,6 @@ export async function submitOrderToServer(
       productId: item.productId,
       quantity: item.quantity,
       selectedOption: item.selectedOption,
-      condimentChoice: item.condimentChoice,
       removedIngredients: item.removedIngredients,
       additions: item.additions.map(a => ({ additionId: a.additionId, quantity: a.quantity })),
       notes: item.notes

@@ -7,11 +7,10 @@ export interface CategoryTab {
 }
 
 export const MENU_TABS: CategoryTab[] = [
-  { id: 'sec-destaques', label: 'Mais Pedidos' },
-  { id: 'sec-lanches', label: 'Lanches' },
-  { id: 'sec-monte', label: 'Monte seu Lanche' },
-  { id: 'sec-sucos', label: 'Sucos Naturais' },
-  { id: 'sec-bebidas', label: 'Bebidas' }
+  { id: 'sec-lanches', label: 'Cardápio de Lanches' },
+  { id: 'sec-acrescimos', label: 'Acréscimos' },
+  { id: 'sec-bebidas', label: 'Bebidas' },
+  { id: 'sec-sucos', label: 'Sucos naturais' }
 ];
 
 interface CategoryStickyBarProps {

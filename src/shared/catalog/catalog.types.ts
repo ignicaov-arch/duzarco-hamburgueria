@@ -1,15 +1,9 @@
-export type CategoryId = 'lanches' | 'monte' | 'bebidas' | 'sucos';
+export type CategoryId = 'lanches' | 'bebidas' | 'sucos';
 
 export interface AdditionItem {
   id: string;
   name: string;
   priceInCents: number;
-  group: 'acrescimo' | 'base_monte';
-}
-
-export interface CondimentOption {
-  id: string;
-  label: string;
 }
 
 export interface MenuItem {
@@ -19,10 +13,6 @@ export interface MenuItem {
   priceInCents: number;
   description: string;
   image: string;
-  badge?: string;
-  isPopular?: boolean;
-  isCustomBuilder?: boolean;
-  requiresCondiments?: boolean;
   defaultIngredients?: string[];
   options?: string[];
 }
@@ -42,7 +32,6 @@ export interface CartItem {
   image: string;
   quantity: number;
   selectedOption?: string;
-  condimentChoice?: string;
   removedIngredients: string[];
   additions: SelectedAddition[];
   notes: string;

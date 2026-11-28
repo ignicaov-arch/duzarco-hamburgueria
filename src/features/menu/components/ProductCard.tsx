@@ -9,8 +9,6 @@ interface ProductCardProps {
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ item, onSelect }) => {
-  const priceText = item.isCustomBuilder ? `Base ${formatBRL(item.priceInCents)}` : formatBRL(item.priceInCents);
-
   return (
     <article
       onClick={() => onSelect(item)}
@@ -30,24 +28,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({ item, onSelect }) => {
 
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-bold leading-snug text-white break-words">
-              {item.name}
-            </h3>
-            {item.badge && (
-              <span className="inline-block rounded-full border border-orange-400/35 bg-[#291D18] px-2.5 py-0.5 text-xs font-semibold text-orange-200">
-                {item.badge}
-              </span>
-            )}
-          </div>
-          <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-slate-300">
-            {item.description}
-          </p>
+          <h3 className="text-base font-bold leading-snug text-white break-words">
+            {item.name}
+          </h3>
+          {item.description && (
+            <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-slate-300">
+              {item.description}
+            </p>
+          )}
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-1">
           <span className="text-base sm:text-lg font-extrabold text-amber-400 shrink-0">
-            {priceText}
+            {formatBRL(item.priceInCents)}
           </span>
           <button
             type="button"

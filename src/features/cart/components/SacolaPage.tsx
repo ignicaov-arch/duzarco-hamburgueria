@@ -117,7 +117,6 @@ export const SacolaPage: React.FC = () => {
                     <Trash2 width={18} height={18} aria-hidden="true" />
                   </button>
                 </div>
-                {item.condimentChoice && <p className="text-xs text-slate-300">{item.condimentChoice}</p>}
                 {item.removedIngredients.length > 0 && <p className="text-xs text-red-300">Sem: {item.removedIngredients.join(', ')}</p>}
                 {item.additions.length > 0 && (
                   <p className="text-xs text-amber-300">+ {item.additions.map(a => `${a.quantity}x ${a.name}`).join(', ')}</p>

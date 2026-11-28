@@ -83,7 +83,6 @@ export const OrderReceiptView: React.FC<OrderReceiptViewProps> = ({ receipt, onB
                 <span>{item.quantity}x {item.productName}{item.selectedOption ? ` (${item.selectedOption})` : ''}</span>
                 <span className="text-amber-400 shrink-0">{formatBRL(item.totalPriceInCents)}</span>
               </div>
-              {item.condimentChoice && <p className="mt-1 text-sm text-slate-300">Molhos: {item.condimentChoice}</p>}
               {item.removedIngredients.length > 0 && <p className="text-sm text-red-300">Sem: {item.removedIngredients.join(', ')}</p>}
               {item.additions.length > 0 && (
                 <p className="text-sm text-slate-300">Acréscimos: {item.additions.map(a => `${a.quantity}x ${a.name}`).join(', ')}</p>

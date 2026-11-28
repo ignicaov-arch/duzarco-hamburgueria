@@ -28,7 +28,6 @@ export function buildOrderWhatsAppText(
   items.forEach((item, index) => {
     const opt = item.selectedOption ? ` (${item.selectedOption})` : '';
     lines.push(`*${index + 1}. ${item.quantity}x ${item.productName}${opt}* - ${formatBRL(item.totalPriceInCents)}`);
-    if (item.condimentChoice) lines.push(`   Molhos: ${item.condimentChoice}`);
     if (item.removedIngredients.length > 0) lines.push(`   Sem: ${item.removedIngredients.join(', ')}`);
     if (item.additions.length > 0) {
       const adds = item.additions.map(a => `${a.quantity}x ${a.name}`).join(', ');

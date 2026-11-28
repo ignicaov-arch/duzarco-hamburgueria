@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ADDITIONS_DATA } from '../../../shared/catalog/additions.data';
 import { BURGERS_DATA } from '../../../shared/catalog/burgers.data';
 import { DRINKS_DATA, JUICES_DATA } from '../../../shared/catalog/drinks.data';
-import { ALL_MENU_ITEMS } from '../../../shared/catalog/pricing.rules';
+import { ALL_MENU_ITEMS, formatBRL } from '../../../shared/catalog/pricing.rules';
 import { useCart } from '../../cart/store/cart.context';
 import { CategoryStickyBar, MENU_TABS } from './CategoryStickyBar';
 import { ProductCard } from './ProductCard';
@@ -21,10 +22,6 @@ export const MenuPage: React.FC = () => {
       item.description.toLowerCase().includes(normalized)
     );
   }, [normalized]);
-
-  const popularBurgers = useMemo(() => BURGERS_DATA.filter(i => i.isPopular), []);
-  const houseBurgers = useMemo(() => BURGERS_DATA.filter(i => i.category === 'lanches'), []);
-  const customBuilder = useMemo(() => BURGERS_DATA.filter(i => i.category === 'monte'), []);
 
   useEffect(() => {
     if (normalized) return;
@@ -72,37 +69,47 @@ export const MenuPage: React.FC = () => {
           </section>
         ) : (
           <>
-            <section id="sec-destaques" className="space-y-4 scroll-mt-24">
-              <div>
-                <h2 className="text-xl font-bold text-white sm:text-2xl">Mais Pedidos na Chapa</h2>
-                <p className="text-sm text-slate-300">Os campeões de Arcos preparados na hora</p>
-              </div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {popularBurgers.map(item => (
-                  <ProductCard key={`pop-${item.id}`} item={item} onSelect={openCustomize} />
-                ))}
-              </div>
-            </section>
-
             <section id="sec-lanches" className="space-y-4 scroll-mt-24">
               <div>
                 <h2 className="text-xl font-bold text-white sm:text-2xl">Cardápio de Lanches</h2>
-                <p className="text-sm text-slate-300">Todos os 19 lanches tradicionais com maionese da casa e batata</p>
+                <p className="text-sm text-slate-300">Todos os 19 lanches preparados na chapa</p>
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {houseBurgers.map(item => (
+                {BURGERS_DATA.map(item => (
                   <ProductCard key={item.id} item={item} onSelect={openCustomize} />
                 ))}
               </div>
             </section>
 
-            <section id="sec-monte" className="space-y-4 scroll-mt-24">
+            <section id="sec-acrescimos" className="space-y-4 scroll-mt-24">
+              <div className="rounded-[28px] border border-white/10 bg-[#191B20] p-4 sm:p-5 space-y-4">
+                <div className="rounded-xl bg-amber-400 px-4 py-2.5 text-center">
+                  <h2 className="text-base font-extrabold uppercase tracking-wide text-gray-950">Acréscimos</h2>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {ADDITIONS_DATA.map(add => (
+                    <div
+                      key={add.id}
+                      className="flex items-center justify-between rounded-xl border border-white/10 bg-[#111215] px-4 py-3"
+                    >
+                      <span className="text-sm font-semibold text-white">{add.name}</span>
+                      <span className="text-sm font-extrabold text-amber-400">{formatBRL(add.priceInCents)}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-300 text-center">
+                  Toque em qualquer lanche acima para selecionar os acréscimos desejados no pedido.
+                </p>
+              </div>
+            </section>
+
+            <section id="sec-bebidas" className="space-y-4 scroll-mt-24">
               <div>
-                <h2 className="text-xl font-bold text-white sm:text-2xl">Monte do Seu Jeito</h2>
-                <p className="text-sm text-slate-300">Escolha o pão e combine carnes, queijos e acréscimos</p>
+                <h2 className="text-xl font-bold text-white sm:text-2xl">Bebidas</h2>
+                <p className="text-sm text-slate-300">Refrigerantes, águas, sucos e cervejas</p>
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {customBuilder.map(item => (
+                {DRINKS_DATA.map(item => (
                   <ProductCard key={item.id} item={item} onSelect={openCustomize} />
                 ))}
               </div>
@@ -110,23 +117,11 @@ export const MenuPage: React.FC = () => {
 
             <section id="sec-sucos" className="space-y-4 scroll-mt-24">
               <div>
-                <h2 className="text-xl font-bold text-white sm:text-2xl">Sucos Naturais (Copo 300ml)</h2>
-                <p className="text-sm text-slate-300">Batidos na hora com fruta fresca ou com leite</p>
+                <h2 className="text-xl font-bold text-white sm:text-2xl">Sucos naturais</h2>
+                <p className="text-sm font-semibold uppercase tracking-wide text-amber-300">Copo 300ml</p>
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {JUICES_DATA.map(item => (
-                  <ProductCard key={item.id} item={item} onSelect={openCustomize} />
-                ))}
-              </div>
-            </section>
-
-            <section id="sec-bebidas" className="space-y-4 scroll-mt-24">
-              <div>
-                <h2 className="text-xl font-bold text-white sm:text-2xl">Bebidas e Cervejas</h2>
-                <p className="text-sm text-slate-300">Refrigerantes, águas, sucos e cervejas trincando</p>
-              </div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {DRINKS_DATA.map(item => (
                   <ProductCard key={item.id} item={item} onSelect={openCustomize} />
                 ))}
               </div>

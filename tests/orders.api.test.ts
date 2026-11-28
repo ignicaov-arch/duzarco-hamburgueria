@@ -53,7 +53,7 @@ function createMemoryD1(options: { failHealth?: boolean; corruptItems?: boolean 
 }
 
 describe('Cloudflare Pages Functions API & Idempotência', () => {
-  it('responde /api/health (OK, degradado 503 e sem DB) e /api/menu', async () => {
+  it('responde /api/health (OK, degradado 503 e sem DB) e /api/menu com 39 itens e 12 acréscimos', async () => {
     const db = createMemoryD1();
     const hGet = await getHealth({ request: new Request('https://x/api/health'), env: { DB: db }, params: {} });
     const hHead = await headHealth({ request: new Request('https://x/api/health', { method: 'HEAD' }), env: { DB: db }, params: {} });
@@ -70,7 +70,9 @@ describe('Cloudflare Pages Functions API & Idempotência', () => {
     const mHead = await headMenu({ request: new Request('https://x/api/menu', { method: 'HEAD' }), env: { DB: db }, params: {} });
     expect(mGet.status).toBe(200);
     expect(mHead.status).toBe(200);
-    expect((await mGet.json() as { items: unknown[] }).items.length).toBe(40);
+    const menuData = await mGet.json() as { items: unknown[]; additions: unknown[] };
+    expect(menuData.items.length).toBe(39);
+    expect(menuData.additions.length).toBe(12);
   });
 
   it('garante idempotência no POST /api/orders e bloqueia IDOR na consulta GET', async () => {
@@ -79,7 +81,6 @@ describe('Cloudflare Pages Functions API & Idempotência', () => {
       items: [{
         productId: 'l-bacon',
         quantity: 1,
-        condimentChoice: 'Sim, aceito maionese e ketchup',
         removedIngredients: [],
         additions: [],
         notes: ''
@@ -141,37 +142,31 @@ describe('Cloudflare Pages Functions API & Idempotência', () => {
     expect((await createOrder({ request: mkReq('{}'), env: { DB: db }, params: {} })).status).toBe(400);
 
     const lowOrder = JSON.stringify({
-      items: [{ productId: 'l-misto', quantity: 1, condimentChoice: 'Somente ketchup' }],
+      items: [{ productId: 'l-misto', quantity: 1 }],
       customer: { name: 'Ana', phone: '37999990000', orderType: 'delivery', address: { street: 'Rua A', number: '1', neighborhood: 'Centro' }, paymentMethod: 'pix', consentAccepted: true }
     });
     expect((await createOrder({ request: mkReq(lowOrder), env: { DB: db }, params: {} })).status).toBe(422);
 
     const badBairro = JSON.stringify({
-      items: [{ productId: 'l-tudo', quantity: 1, condimentChoice: 'Somente ketchup' }],
+      items: [{ productId: 'l-tudo', quantity: 1 }],
       customer: { name: 'Ana', phone: '37999990000', orderType: 'delivery', address: { street: 'Rua A', number: '1', neighborhood: 'Outro' }, paymentMethod: 'pix', consentAccepted: true }
     });
     expect((await createOrder({ request: mkReq(badBairro), env: { DB: db }, params: {} })).status).toBe(422);
 
     const badTroco = JSON.stringify({
-      items: [{ productId: 'l-tudo', quantity: 1, condimentChoice: 'Somente ketchup' }],
+      items: [{ productId: 'l-tudo', quantity: 1 }],
       customer: { name: 'Ana', phone: '37999990000', orderType: 'retirada', paymentMethod: 'dinheiro', changeForInCents: 100, consentAccepted: true }
     });
     expect((await createOrder({ request: mkReq(badTroco), env: { DB: db }, params: {} })).status).toBe(422);
 
-    const emptyMonte = JSON.stringify({
-      items: [{ productId: 'l-monte-seu', quantity: 1, condimentChoice: 'Somente ketchup', additions: [] }],
-      customer: { name: 'Ana', phone: '37999990000', orderType: 'retirada', paymentMethod: 'pix', consentAccepted: true }
-    });
-    expect((await createOrder({ request: mkReq(emptyMonte), env: { DB: db }, params: {} })).status).toBe(422);
-
     const badProd = JSON.stringify({
-      items: [{ productId: 'inexistente', quantity: 1 }],
+      items: [{ productId: 'l-monte-seu', quantity: 1 }],
       customer: { name: 'Ana', phone: '37999990000', orderType: 'retirada', paymentMethod: 'pix', consentAccepted: true }
     });
     expect((await createOrder({ request: mkReq(badProd), env: { DB: db }, params: {} })).status).toBe(400);
 
     const validPickup = JSON.stringify({
-      items: [{ productId: 'l-tudo', quantity: 1, condimentChoice: 'Somente ketchup' }],
+      items: [{ productId: 'l-tudo', quantity: 1 }],
       customer: { name: 'Ana', phone: '37999990000', orderType: 'retirada', paymentMethod: 'pix', consentAccepted: true }
     });
     expect((await createOrder({ request: mkReq(validPickup), env: {}, params: {} })).status).toBe(201);

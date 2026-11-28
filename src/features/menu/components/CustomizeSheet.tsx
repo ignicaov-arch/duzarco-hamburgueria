@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
-import { ADDITIONS_DATA, CONDIMENT_OPTIONS, MONTE_BASE_ITEMS } from '../../../shared/catalog/additions.data';
+import { ADDITIONS_DATA } from '../../../shared/catalog/additions.data';
 import { MenuItem, SelectedAddition } from '../../../shared/catalog/catalog.types';
 import { calculateItemUnitCents, formatBRL } from '../../../shared/catalog/pricing.rules';
 import { useCart } from '../../cart/store/cart.context';
@@ -16,26 +16,22 @@ export const CustomizeSheet: React.FC<CustomizeSheetProps> = ({ product, onClose
   const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [selectedOption, setSelectedOption] = useState<string>(product.options?.[0] ?? '');
-  const [condimentChoice, setCondimentChoice] = useState<string>(
-    product.requiresCondiments ? CONDIMENT_OPTIONS[0].label : ''
-  );
   const [removedIngredients, setRemovedIngredients] = useState<string[]>([]);
   const [additionCounts, setAdditionCounts] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
 
-  const isBurger = product.category === 'lanches' || product.category === 'monte';
-  const availableAdditions = product.isCustomBuilder ? [...MONTE_BASE_ITEMS, ...ADDITIONS_DATA] : ADDITIONS_DATA;
+  const isBurger = product.category === 'lanches';
 
-  const selectedAdditions: SelectedAddition[] = availableAdditions
-    .filter(a => (additionCounts[a.id] || 0) > 0)
-    .map(a => ({ additionId: a.id, name: a.name, priceInCents: a.priceInCents, quantity: additionCounts[a.id] }));
+  const selectedAdditions: SelectedAddition[] = isBurger
+    ? ADDITIONS_DATA
+        .filter(a => (additionCounts[a.id] || 0) > 0)
+        .map(a => ({ additionId: a.id, name: a.name, priceInCents: a.priceInCents, quantity: additionCounts[a.id] }))
+    : [];
 
   const unitCents = calculateItemUnitCents(product, selectedAdditions);
   const totalCents = unitCents * quantity;
 
   const handleQtyDelta = (id: string, delta: number) => {
-    setErrorMsg('');
     setAdditionCounts(prev => {
       const next = Math.max(0, Math.min(10, (prev[id] || 0) + delta));
       return { ...prev, [id]: next };
@@ -47,10 +43,6 @@ export const CustomizeSheet: React.FC<CustomizeSheetProps> = ({ product, onClose
   };
 
   const handleConfirm = () => {
-    if (product.isCustomBuilder && selectedAdditions.length === 0) {
-      setErrorMsg('Escolha ao menos 1 ingrediente para montar seu lanche.');
-      return;
-    }
     addToCart({
       cartItemId: `${product.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       productId: product.id,
@@ -59,7 +51,6 @@ export const CustomizeSheet: React.FC<CustomizeSheetProps> = ({ product, onClose
       image: product.image,
       quantity,
       selectedOption: product.options ? selectedOption : undefined,
-      condimentChoice: product.requiresCondiments ? condimentChoice : undefined,
       removedIngredients,
       additions: selectedAdditions,
       notes: notes.trim(),
@@ -89,8 +80,12 @@ export const CustomizeSheet: React.FC<CustomizeSheetProps> = ({ product, onClose
           <div className="flex items-center gap-4 rounded-[28px] border border-white/10 bg-[#191B20] p-4">
             <img src={product.image} alt={product.name} width={88} height={88} className="h-22 w-22 shrink-0 rounded-xl object-cover" />
             <div className="min-w-0">
-              <p className="text-sm leading-relaxed text-slate-200">{product.description}</p>
-              <p className="mt-1.5 text-lg font-extrabold text-amber-400">{formatBRL(product.priceInCents)}</p>
+              {product.description && (
+                <p className="text-sm leading-relaxed text-slate-200">{product.description}</p>
+              )}
+              <p className={`${product.description ? 'mt-1.5 ' : ''}text-lg font-extrabold text-amber-400`}>
+                {formatBRL(product.priceInCents)}
+              </p>
             </div>
           </div>
 
@@ -98,16 +93,14 @@ export const CustomizeSheet: React.FC<CustomizeSheetProps> = ({ product, onClose
             product={product}
             selectedOption={selectedOption}
             onSelectOption={setSelectedOption}
-            condimentChoice={condimentChoice}
-            onSelectCondiment={setCondimentChoice}
             removedIngredients={removedIngredients}
             onToggleRemoved={toggleRemoved}
           />
 
           {isBurger && (
             <CustomizeAdditionsList
-              title={product.isCustomBuilder ? 'Monte os ingredientes do seu lanche' : 'Acréscimos na chapa'}
-              items={availableAdditions}
+              title="Acréscimos"
+              items={ADDITIONS_DATA}
               quantities={additionCounts}
               onChangeQty={handleQtyDelta}
             />
@@ -127,7 +120,6 @@ export const CustomizeSheet: React.FC<CustomizeSheetProps> = ({ product, onClose
         </div>
 
         <div className="border-t border-white/10 bg-[#191B20] p-4 sm:px-6">
-          {errorMsg && <p className="mb-2.5 text-sm font-semibold text-red-300">{errorMsg}</p>}
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#111215] p-1">
               <button type="button" onClick={() => setQuantity(q => Math.max(1, q - 1))} aria-label="Diminuir quantidade" className="flex h-12 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10 cursor-pointer">

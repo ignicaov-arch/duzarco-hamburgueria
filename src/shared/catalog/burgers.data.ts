@@ -1,7 +1,7 @@
-import { BURGERS_SPECIALS_DATA } from './burgers.specials.data';
+import { BURGERS_COL2_DATA } from './burgers.specials.data';
 import { MenuItem } from './catalog.types';
 
-const BURGERS_TRADITIONAL_DATA: MenuItem[] = [
+const BURGERS_COL1_DATA: MenuItem[] = [
   {
     id: 'l-misto',
     name: 'Misto',
@@ -9,19 +9,7 @@ const BURGERS_TRADITIONAL_DATA: MenuItem[] = [
     priceInCents: 1450,
     description: 'Pão, duas fatias de presunto, duas fatias de mussarela, maionese e batata.',
     image: '/images/menu/misto.jpg',
-    requiresCondiments: true,
-    defaultIngredients: ['Presunto (2 fatias)', 'Mussarela (2 fatias)', 'Maionese', 'Batata palha']
-  },
-  {
-    id: 'l-bauru',
-    name: 'X Bauru',
-    category: 'lanches',
-    priceInCents: 1500,
-    description: 'Pão, tomate, ovo, presunto, maionese e batata.',
-    image: '/images/menu/x-bauru.jpg',
-    badge: 'Novo no App',
-    requiresCondiments: true,
-    defaultIngredients: ['Tomate', 'Ovo', 'Presunto', 'Maionese', 'Batata palha']
+    defaultIngredients: ['Presunto (2 fatias)', 'Mussarela (2 fatias)', 'Maionese', 'Batata']
   },
   {
     id: 'l-hamburguer',
@@ -30,8 +18,7 @@ const BURGERS_TRADITIONAL_DATA: MenuItem[] = [
     priceInCents: 1850,
     description: 'Pão, bife, tomate, maionese e batata.',
     image: '/images/menu/hamburguer.jpg',
-    requiresCondiments: true,
-    defaultIngredients: ['Bife', 'Tomate', 'Maionese', 'Batata palha']
+    defaultIngredients: ['Bife', 'Tomate', 'Maionese', 'Batata']
   },
   {
     id: 'l-xburguer',
@@ -40,8 +27,25 @@ const BURGERS_TRADITIONAL_DATA: MenuItem[] = [
     priceInCents: 1950,
     description: 'Pão, bife, mussarela, tomate, maionese e batata.',
     image: '/images/menu/x-burguer.jpg',
-    requiresCondiments: true,
-    defaultIngredients: ['Bife', 'Mussarela', 'Tomate', 'Maionese', 'Batata palha']
+    defaultIngredients: ['Bife', 'Mussarela', 'Tomate', 'Maionese', 'Batata']
+  },
+  {
+    id: 'l-salada',
+    name: 'X Salada',
+    category: 'lanches',
+    priceInCents: 2050,
+    description: 'Pão, bife, mussarela, tomate, milho, alface, maionese e batata.',
+    image: '/images/menu/x-salada.jpg',
+    defaultIngredients: ['Bife', 'Mussarela', 'Tomate', 'Milho', 'Alface', 'Maionese', 'Batata']
+  },
+  {
+    id: 'l-bauru',
+    name: 'X Bauru',
+    category: 'lanches',
+    priceInCents: 1500,
+    description: 'Pão, tomate, ovo, presunto, maionese e batata.',
+    image: '/images/menu/x-bauru.jpg',
+    defaultIngredients: ['Tomate', 'Ovo', 'Presunto', 'Maionese', 'Batata']
   },
   {
     id: 'l-americano',
@@ -50,8 +54,7 @@ const BURGERS_TRADITIONAL_DATA: MenuItem[] = [
     priceInCents: 1950,
     description: 'Pão, tomate, milho, dois ovos, presunto, mussarela, maionese e batata.',
     image: '/images/menu/x-americano.jpg',
-    requiresCondiments: true,
-    defaultIngredients: ['Tomate', 'Milho', 'Dois ovos', 'Presunto', 'Mussarela', 'Maionese', 'Batata palha']
+    defaultIngredients: ['Tomate', 'Milho', 'Dois ovos', 'Presunto', 'Mussarela', 'Maionese', 'Batata']
   },
   {
     id: 'l-egg',
@@ -60,8 +63,7 @@ const BURGERS_TRADITIONAL_DATA: MenuItem[] = [
     priceInCents: 2200,
     description: 'Pão, bife, tomate, ovo, mussarela, maionese e batata.',
     image: '/images/menu/x-egg.jpg',
-    requiresCondiments: true,
-    defaultIngredients: ['Bife', 'Tomate', 'Ovo', 'Mussarela', 'Maionese', 'Batata palha']
+    defaultIngredients: ['Bife', 'Tomate', 'Ovo', 'Mussarela', 'Maionese', 'Batata']
   },
   {
     id: 'l-burguer-esp',
@@ -70,8 +72,7 @@ const BURGERS_TRADITIONAL_DATA: MenuItem[] = [
     priceInCents: 2200,
     description: 'Pão, bife, tomate, milho, presunto, ovo, maionese e batata.',
     image: '/images/menu/x-burguer-especial.jpg',
-    requiresCondiments: true,
-    defaultIngredients: ['Bife', 'Tomate', 'Milho', 'Presunto', 'Ovo', 'Maionese', 'Batata palha']
+    defaultIngredients: ['Bife', 'Tomate', 'Milho', 'Presunto', 'Ovo', 'Maionese', 'Batata']
   },
   {
     id: 'l-especial',
@@ -80,19 +81,17 @@ const BURGERS_TRADITIONAL_DATA: MenuItem[] = [
     priceInCents: 2200,
     description: 'Pão, bife, presunto, mussarela, tomate, milho, maionese e batata.',
     image: '/images/menu/x-especial.jpg',
-    requiresCondiments: true,
-    defaultIngredients: ['Bife', 'Presunto', 'Mussarela', 'Tomate', 'Milho', 'Maionese', 'Batata palha']
+    defaultIngredients: ['Bife', 'Presunto', 'Mussarela', 'Tomate', 'Milho', 'Maionese', 'Batata']
   },
   {
     id: 'l-especial-egg',
-    name: 'X Especial Egg',
+    name: 'X Especial egg',
     category: 'lanches',
     priceInCents: 2300,
     description: 'Pão, bife, presunto, mussarela, ovo, tomate, milho, maionese e batata.',
     image: '/images/menu/x-especial-egg.jpg',
-    requiresCondiments: true,
-    defaultIngredients: ['Bife', 'Presunto', 'Mussarela', 'Ovo', 'Tomate', 'Milho', 'Maionese', 'Batata palha']
+    defaultIngredients: ['Bife', 'Presunto', 'Mussarela', 'Ovo', 'Tomate', 'Milho', 'Maionese', 'Batata']
   }
 ];
 
-export const BURGERS_DATA: MenuItem[] = [...BURGERS_SPECIALS_DATA, ...BURGERS_TRADITIONAL_DATA];
+export const BURGERS_DATA: MenuItem[] = [...BURGERS_COL1_DATA, ...BURGERS_COL2_DATA];

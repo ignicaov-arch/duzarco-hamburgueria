@@ -11,7 +11,6 @@ describe('Formatador de Pedido WhatsApp', () => {
       category: 'lanches',
       image: '/images/menu/x-duzarco.jpg',
       quantity: 1,
-      condimentChoice: 'Somente maionese',
       removedIngredients: ['Milho'],
       additions: [{ additionId: 'add-bacon', name: 'Bacon', priceInCents: 700, quantity: 1 }],
       notes: 'Caprichar na batata',
@@ -40,7 +39,6 @@ describe('Formatador de Pedido WhatsApp', () => {
     expect(text).toContain("X Du'zarco");
     expect(text).toContain('Casa B');
     expect(text).toContain('Perto da praça');
-    expect(text).toContain('Somente maionese');
     expect(text).toContain('Sem: Milho');
     expect(text).toContain('1x Bacon');
     expect(text).toContain('7,00');
@@ -53,11 +51,11 @@ describe('Formatador de Pedido WhatsApp', () => {
     const items: CartItem[] = [{
       cartItemId: '2',
       productId: 'beb-refri-lata',
-      productName: 'Refrigerante Lata 350ml',
+      productName: 'Refrigerante lata',
       category: 'bebidas',
       image: '/images/menu/refri-lata.jpg',
       quantity: 2,
-      selectedOption: 'Coca-Cola Zero',
+      selectedOption: 'Coca Zero',
       removedIngredients: [],
       additions: [],
       notes: '',
@@ -73,7 +71,7 @@ describe('Formatador de Pedido WhatsApp', () => {
     };
     const text = buildOrderWhatsAppText('DZ-1001', items, customer, 1300);
     expect(text).toContain('Retirada no Balcão');
-    expect(text).toContain('Coca-Cola Zero');
+    expect(text).toContain('Coca Zero');
     expect(text).toContain('PIX');
   });
 });
