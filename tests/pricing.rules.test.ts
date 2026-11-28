@@ -65,7 +65,7 @@ describe('Catálogo Oficial & Zero-Trust de Mesa em Centavos', () => {
     expect(canonicalJson({ b: 2, a: 1 })).toBe(canonicalJson({ a: 1, b: 2 }));
     expect(CreateTableOrderSchema.safeParse({ tableNumber: 11, items: [{ productId: 'l-misto', quantity: 1 }] }).success).toBe(false);
     expect(CreateTableOrderSchema.safeParse({ tableNumber: 0, items: [{ productId: 'l-misto', quantity: 1 }] }).success).toBe(false);
-    expect(formatTableLabel(3)).toBe('Mesa 03');
+    expect(formatTableLabel(3)).toBe('Mesa 3');
     expect(formatBRL(1450)).toContain('14,50');
     expect(getStoreLiveStatus(new Date('2026-11-27T23:00:00Z')).isOpen).toBe(true);
     expect(getStoreLiveStatus(new Date('2026-11-27T15:00:00Z')).badgeText).toContain('Abre hoje');

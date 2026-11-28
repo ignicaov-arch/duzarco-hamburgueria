@@ -4,7 +4,6 @@ import { CartProvider, useCart } from './features/cart/store/cart.context';
 import { AboutStorePage } from './features/info/components/AboutStorePage';
 import { CustomizeSheet } from './features/menu/components/CustomizeSheet';
 import { MenuPage } from './features/menu/components/MenuPage';
-import { TableSelectorSheet } from './features/menu/components/TableSelectorSheet';
 import { OperatorPage } from './features/operator/components/OperatorPage';
 import { OrdersPage } from './features/orders/components/OrdersPage';
 import { initAppLenis } from './shared/motion/lenis';
@@ -31,7 +30,6 @@ const AppShell: React.FC = () => {
       {customizingItem && (
         <CustomizeSheet product={customizingItem} onClose={closeCustomize} />
       )}
-      <TableSelectorSheet />
       {!isStaffRoute && <BottomAppNav />}
     </div>
   );

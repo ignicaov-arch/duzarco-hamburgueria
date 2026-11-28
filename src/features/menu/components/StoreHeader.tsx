@@ -10,7 +10,7 @@ interface StoreHeaderProps {
 }
 
 export const StoreHeader: React.FC<StoreHeaderProps> = ({ searchQuery, onSearchChange }) => {
-  const { tableNumber, setTableModalOpen } = useCart();
+  const { tableNumber } = useCart();
   const live = getStoreLiveStatus();
 
   return (
@@ -63,14 +63,12 @@ export const StoreHeader: React.FC<StoreHeaderProps> = ({ searchQuery, onSearchC
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setTableModalOpen(true)}
-            className="tap-press inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-2xl border border-amber-400/60 bg-amber-400 px-4 py-2 text-sm font-extrabold text-gray-950 hover:bg-amber-300 cursor-pointer"
-          >
-            <QrCode width={18} height={18} aria-hidden="true" />
-            <span>{tableNumber ? `${formatTableLabel(tableNumber)} (Trocar)` : 'Selecionar Mesa (01 a 10)'}</span>
-          </button>
+          {tableNumber !== null && (
+            <div className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-2xl border border-amber-400/50 bg-[#191B20] px-4 py-2 text-sm font-extrabold text-amber-300">
+              <QrCode width={18} height={18} className="text-amber-400 shrink-0" aria-hidden="true" />
+              <span>{formatTableLabel(tableNumber)}</span>
+            </div>
+          )}
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">

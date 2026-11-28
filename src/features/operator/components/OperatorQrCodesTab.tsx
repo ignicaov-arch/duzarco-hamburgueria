@@ -22,7 +22,7 @@ export const OperatorQrCodesTab: React.FC = () => {
 
     Promise.all(
       TABLE_NUMBERS.map(async (n) => {
-        const url = `${origin}/mesa/${n}`;
+        const url = `${origin}/mesa${n}`;
         const svg = await QRCode.toString(url, {
           type: 'svg',
           margin: 1,

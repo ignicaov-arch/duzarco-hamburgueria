@@ -8,7 +8,7 @@ import { useCart } from '../../cart/store/cart.context';
 import { OrderProgressCard } from './OrderProgressCard';
 
 export const OrdersPage: React.FC = () => {
-  const { tableNumber, setTableModalOpen, navigate } = useCart();
+  const { tableNumber, navigate } = useCart();
   const [sessionData, setSessionData] = useState<TableSessionResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
@@ -43,14 +43,16 @@ export const OrdersPage: React.FC = () => {
       <main className="mx-auto max-w-2xl px-4 py-12 pb-36 sm:px-6">
         <div className="rounded-[28px] border border-white/10 bg-[#191B20] p-8 text-center space-y-4">
           <QrCode width={40} height={40} className="mx-auto text-amber-400" aria-hidden="true" />
-          <h1 className="text-2xl font-extrabold text-white">Selecione sua Mesa</h1>
-          <p className="text-sm text-slate-300">Escolha o número da sua mesa para acompanhar os pedidos em tempo real.</p>
+          <h1 className="text-2xl font-extrabold text-white">Acompanhamento por Mesa</h1>
+          <p className="text-sm text-slate-300">
+            Escaneie o QR Code fixado na sua mesa para acompanhar o preparo do pedido em tempo real.
+          </p>
           <button
             type="button"
-            onClick={() => setTableModalOpen(true)}
+            onClick={() => navigate('/')}
             className="tap-press inline-flex min-h-[54px] items-center justify-center rounded-2xl bg-amber-400 px-6 text-base font-extrabold text-gray-950 cursor-pointer"
           >
-            Escolher Mesa (01 a 10)
+            Voltar ao Cardápio
           </button>
         </div>
       </main>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Camera, ChefHat, Minus, Plus, QrCode, ShoppingBag, Trash2 } from 'lucide-react';
 import { DRINKS_DATA, JUICES_DATA } from '../../../shared/catalog/drinks.data';
 import { formatBRL, formatTableLabel } from '../../../shared/catalog/pricing.rules';
-import { STORE_INFO, TABLE_NUMBERS } from '../../../shared/catalog/store.config';
+import { STORE_INFO } from '../../../shared/catalog/store.config';
 import { submitTableOrder } from '../data/orders.api';
 import { useCart } from '../store/cart.context';
 
@@ -11,7 +11,6 @@ export const SacolaPage: React.FC = () => {
     cart,
     cartSubtotalCents,
     tableNumber,
-    selectTable,
     updateItemQty,
     removeItem,
     clearCart,
@@ -73,7 +72,9 @@ export const SacolaPage: React.FC = () => {
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-6 pb-36 sm:px-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-white">Sacola da Mesa</h1>
+        <h1 className="text-2xl font-extrabold text-white">
+          {tableNumber ? `Sacola · ${formatTableLabel(tableNumber)}` : 'Sacola'}
+        </h1>
         <button type="button" onClick={clearCart} className="min-h-[48px] rounded-xl px-3 text-sm font-semibold text-red-300 hover:bg-red-500/15 cursor-pointer">
           Limpar sacola
         </button>
@@ -134,27 +135,21 @@ export const SacolaPage: React.FC = () => {
       )}
 
       <form onSubmit={handleSendToKitchen} className="space-y-5 rounded-[28px] border border-white/10 bg-[#191B20] p-4 sm:p-6">
-        <div className="space-y-2.5">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-white">
-            <QrCode width={20} height={20} className="text-amber-400 shrink-0" aria-hidden="true" />
-            <span>Confirmar número da Mesa</span>
-          </h2>
-          <div className="grid grid-cols-5 gap-2">
-            {TABLE_NUMBERS.map(n => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => selectTable(n)}
-                className={`tap-press min-h-[48px] rounded-xl border text-sm font-extrabold cursor-pointer ${
-                  tableNumber === n ? 'border-amber-400 bg-amber-400 text-gray-950' : 'border-white/15 bg-[#111215] text-slate-200'
-                }`}
-              >
-                {String(n).padStart(2, '0')}
-              </button>
-            ))}
+        {tableNumber ? (
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-[#111215] px-4 py-3">
+            <span className="flex items-center gap-2 text-sm font-bold text-slate-200 min-w-0">
+              <QrCode width={18} height={18} className="text-amber-400 shrink-0" aria-hidden="true" />
+              <span>Mesa vinculada ao pedido</span>
+            </span>
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-amber-400 px-3.5 py-1 text-xs font-extrabold text-gray-950">
+              {formatTableLabel(tableNumber)}
+            </span>
           </div>
-          {tableNumber && <p className="text-xs font-semibold text-emerald-300">Selecionada: {formatTableLabel(tableNumber)}</p>}
-        </div>
+        ) : (
+          <div className="rounded-2xl border border-amber-400/35 bg-amber-400/10 p-3.5 text-sm font-semibold text-amber-200">
+            Escaneie o QR Code fixado na sua mesa para enviar o pedido direto para a cozinha.
+          </div>
+        )}
 
         <div className="space-y-1.5">
           <label htmlFor="table-cust-name" className="block text-sm font-bold text-slate-200">Seu nome (opcional)</label>
@@ -182,8 +177,12 @@ export const SacolaPage: React.FC = () => {
 
         {errorMsg && <p className="rounded-xl border border-red-400/50 bg-red-500/15 p-3.5 text-sm font-semibold text-red-200">{errorMsg}</p>}
 
-        <button type="submit" disabled={isSubmitting} className="tap-press flex min-h-[58px] w-full items-center justify-center rounded-2xl bg-amber-400 px-4 text-sm sm:text-base font-extrabold whitespace-nowrap text-gray-950 hover:bg-amber-300 disabled:opacity-50 cursor-pointer">
-          {isSubmitting ? 'Enviando para a cozinha...' : `Enviar para a Cozinha · ${formatBRL(cartSubtotalCents)}`}
+        <button type="submit" disabled={isSubmitting || !tableNumber} className="tap-press flex min-h-[58px] w-full items-center justify-center rounded-2xl bg-amber-400 px-4 text-sm sm:text-base font-extrabold whitespace-nowrap text-gray-950 hover:bg-amber-300 disabled:opacity-50 cursor-pointer">
+          {isSubmitting
+            ? 'Enviando para a cozinha...'
+            : tableNumber
+              ? `Enviar para a Cozinha · ${formatBRL(cartSubtotalCents)}`
+              : 'Acesse pelo QR Code da sua mesa'}
         </button>
       </form>
     </main>

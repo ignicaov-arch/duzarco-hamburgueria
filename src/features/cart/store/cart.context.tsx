@@ -1,10 +1,15 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { CartItem, MenuItem } from '../../../shared/catalog/catalog.types';
 import { calculateSubtotalCents } from '../../../shared/catalog/pricing.rules';
-import { TOTAL_TABLES } from '../../../shared/catalog/store.config';
+import {
+  AppRoute,
+  buildCustomerUrl,
+  parseAppLocation,
+  parseValidTableNumber
+} from '../../../shared/catalog/table-routing';
 import { smoothScrollToTop } from '../../../shared/motion/lenis';
 
-export type AppRoute = '/' | '/sacola' | '/pedidos' | '/sobre' | '/operador' | '/cozinha';
+export type { AppRoute };
 
 interface CartContextValue {
   route: AppRoute;
@@ -12,9 +17,6 @@ interface CartContextValue {
   tableNumber: number | null;
   selectedOperatorTable: number;
   setSelectedOperatorTable: (n: number) => void;
-  selectTable: (n: number) => void;
-  tableModalOpen: boolean;
-  setTableModalOpen: (open: boolean) => void;
   cart: CartItem[];
   cartCount: number;
   cartSubtotalCents: number;
@@ -27,75 +29,81 @@ interface CartContextValue {
   closeCustomize: () => void;
 }
 
-const CART_KEY = 'duzarco_cart_v4';
 const TABLE_KEY = 'duzarco_table_v2';
 
-function parseTableFromUrl(): number | null {
-  if (typeof window === 'undefined') return null;
-  const pathMatch = window.location.pathname.match(/^\/mesa\/(\d{1,2})\/?$/);
-  if (pathMatch) {
-    const num = Number(pathMatch[1]);
-    if (num >= 1 && num <= TOTAL_TABLES) return num;
+function resolveInitialLocation(): {
+  route: AppRoute;
+  tableNumber: number | null;
+  operatorTable: number;
+} {
+  if (typeof window === 'undefined') {
+    return { route: '/', tableNumber: null, operatorTable: 1 };
   }
-  const param = Number(new URLSearchParams(window.location.search).get('mesa') || '0');
-  if (param >= 1 && param <= TOTAL_TABLES) return param;
-  return null;
+  const parsed = parseAppLocation(window.location.pathname, window.location.search);
+  let tableNumber = parsed.tableNumber;
+
+  if (tableNumber) {
+    try { sessionStorage.setItem(TABLE_KEY, String(tableNumber)); } catch { /* ignore */ }
+    const canonical = buildCustomerUrl(parsed.route, tableNumber);
+    if (window.location.pathname !== canonical) {
+      window.history.replaceState({}, '', canonical);
+    }
+  } else if (parsed.route === '/') {
+    try { sessionStorage.removeItem(TABLE_KEY); } catch { /* ignore */ }
+  } else if (parsed.route === '/sacola' || parsed.route === '/pedidos' || parsed.route === '/sobre') {
+    try {
+      const saved = parseValidTableNumber(sessionStorage.getItem(TABLE_KEY));
+      if (saved) {
+        tableNumber = saved;
+        const canonical = buildCustomerUrl(parsed.route, saved);
+        if (window.location.pathname !== canonical) {
+          window.history.replaceState({}, '', canonical);
+        }
+      }
+    } catch { /* ignore */ }
+  }
+
+  return { route: parsed.route, tableNumber, operatorTable: parsed.operatorTable };
 }
 
-function parseRoute(pathname: string): AppRoute {
-  if (pathname.startsWith('/operador')) return '/operador';
-  if (pathname.startsWith('/cozinha')) return '/cozinha';
-  if (pathname === '/sacola' || pathname === '/pedidos' || pathname === '/sobre') return pathname;
-  return '/';
-}
-
-function parseOperatorTableFromUrl(): number {
-  if (typeof window === 'undefined') return 1;
-  const m = window.location.pathname.match(/^\/operador\/mesa\/(\d{1,2})\/?$/);
-  const num = m ? Number(m[1]) : 1;
-  return num >= 1 && num <= TOTAL_TABLES ? num : 1;
+function loadCartForTable(tableNumber: number | null): CartItem[] {
+  if (typeof window === 'undefined') return [];
+  const key = `duzarco_cart_v5_${tableNumber ?? 'avulso'}`;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as CartItem[]) : [];
+  } catch {
+    return [];
+  }
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [route, setRoute] = useState<AppRoute>(() =>
-    typeof window !== 'undefined' ? parseRoute(window.location.pathname) : '/'
-  );
-  const [selectedOperatorTable, setSelectedOperatorTable] = useState<number>(parseOperatorTableFromUrl);
-  const [tableModalOpen, setTableModalOpen] = useState(false);
-
-  const [tableNumber, setTableNumber] = useState<number | null>(() => {
-    const fromUrl = parseTableFromUrl();
-    if (fromUrl) {
-      try { sessionStorage.setItem(TABLE_KEY, String(fromUrl)); } catch { /* ignore */ }
-      return fromUrl;
-    }
-    try {
-      const saved = Number(sessionStorage.getItem(TABLE_KEY) || '0');
-      return saved >= 1 && saved <= TOTAL_TABLES ? saved : null;
-    } catch {
-      return null;
-    }
-  });
-
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    try {
-      const raw = localStorage.getItem(CART_KEY);
-      return raw ? (JSON.parse(raw) as CartItem[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [initial] = useState(resolveInitialLocation);
+  const [route, setRoute] = useState<AppRoute>(initial.route);
+  const [tableNumber, setTableNumber] = useState<number | null>(initial.tableNumber);
+  const [selectedOperatorTable, setSelectedOperatorTable] = useState<number>(initial.operatorTable);
+  const [cart, setCart] = useState<CartItem[]>(() => loadCartForTable(initial.tableNumber));
   const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
+
+  const cartKey = `duzarco_cart_v5_${tableNumber ?? 'avulso'}`;
 
   useEffect(() => {
     const onPop = () => {
-      setRoute(parseRoute(window.location.pathname));
-      const urlTable = parseTableFromUrl();
-      if (urlTable) setTableNumber(urlTable);
+      const parsed = parseAppLocation(window.location.pathname, window.location.search);
+      setRoute(parsed.route);
+      if (parsed.tableNumber) {
+        setTableNumber(parsed.tableNumber);
+        try { sessionStorage.setItem(TABLE_KEY, String(parsed.tableNumber)); } catch { /* ignore */ }
+        setCart(loadCartForTable(parsed.tableNumber));
+      } else if (parsed.route === '/') {
+        setTableNumber(null);
+        try { sessionStorage.removeItem(TABLE_KEY); } catch { /* ignore */ }
+        setCart(loadCartForTable(null));
+      }
       if (window.location.pathname.startsWith('/operador/mesa/')) {
-        setSelectedOperatorTable(parseOperatorTableFromUrl());
+        setSelectedOperatorTable(parsed.operatorTable);
       }
       smoothScrollToTop(true);
     };
@@ -104,21 +112,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch { /* ignore */ }
-  }, [cart]);
-
-  const selectTable = (n: number) => {
-    if (n < 1 || n > TOTAL_TABLES) return;
-    setTableNumber(n);
-    try { sessionStorage.setItem(TABLE_KEY, String(n)); } catch { /* ignore */ }
-    setTableModalOpen(false);
-    if (route === '/' && typeof window !== 'undefined') {
-      window.history.replaceState({}, '', `/mesa/${n}`);
-    }
-  };
+    try { localStorage.setItem(cartKey, JSON.stringify(cart)); } catch { /* ignore */ }
+  }, [cartKey, cart]);
 
   const navigate = (to: AppRoute, extraPath?: string) => {
-    const targetUrl = extraPath || (to === '/' && tableNumber ? `/mesa/${tableNumber}` : to);
+    const targetUrl = extraPath || buildCustomerUrl(to, tableNumber);
     if (typeof window !== 'undefined' && window.location.pathname !== targetUrl) {
       window.history.pushState({}, '', targetUrl);
     }
@@ -145,9 +143,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         tableNumber,
         selectedOperatorTable,
         setSelectedOperatorTable,
-        selectTable,
-        tableModalOpen,
-        setTableModalOpen,
         cart,
         cartCount: cart.reduce((acc, i) => acc + i.quantity, 0),
         cartSubtotalCents: calculateSubtotalCents(cart),

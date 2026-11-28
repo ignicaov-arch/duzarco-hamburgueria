@@ -16,7 +16,7 @@ export function formatBRL(amountInCents: number): string {
 }
 
 export function formatTableLabel(tableNumber: number): string {
-  return `Mesa ${String(tableNumber).padStart(2, '0')}`;
+  return `Mesa ${tableNumber}`;
 }
 
 export function calculateItemUnitCents(product: MenuItem, additions: SelectedAddition[]): number {
