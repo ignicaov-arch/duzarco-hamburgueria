@@ -1,0 +1,9 @@
+name = "duzarco-hamburgueria"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "duzarco-db"
+database_id = "ca5739fe-4a37-484e-9729-b4b647ed631a"

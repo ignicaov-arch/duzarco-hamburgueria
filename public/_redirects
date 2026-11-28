@@ -1,0 +1,6 @@
+# 1. Protecao para que assets e api nao caiam em index.html
+/assets/*  /404-asset.txt  404
+/api/*     /404-api.json   404
+
+# 2. Fallback SPA para rotas de aplicacao
+/*         /index.html     200
